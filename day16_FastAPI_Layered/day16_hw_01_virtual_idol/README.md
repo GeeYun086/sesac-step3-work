@@ -85,11 +85,11 @@ day16_hw_01_virtual_idol/
 
 ## 03. 준비
 
-- [ ] VS Code 에서 `내작업/day16_FastAPI_Layered/day16_hw_01_virtual_idol` 폴더 열기
-- [ ] 저장소 맨 위 `.env` 에 `UPSTAGE_API_KEY` 가 있는지 보기
-- [ ] VS Code 확장 **REST Client** 가 설치되어 있는지 보기. `requests.http` 의 요청을 보낼 때 씁니다
-- [ ] 터미널에서 `codex login status` 를 실행해 `Logged in using ChatGPT` 보기. 아니면 `codex login`
-- [ ] 켜 둔 서버를 `Ctrl+C` 로 끄기
+- [v] VS Code 에서 `내작업/day16_FastAPI_Layered/day16_hw_01_virtual_idol` 폴더 열기
+- [v] 저장소 맨 위 `.env` 에 `UPSTAGE_API_KEY` 가 있는지 보기
+- [v] VS Code 확장 **REST Client** 가 설치되어 있는지 보기. `requests.http` 의 요청을 보낼 때 씁니다
+- [v] 터미널에서 `codex login status` 를 실행해 `Logged in using ChatGPT` 보기. 아니면 `codex login`
+- [v] 켜 둔 서버를 `Ctrl+C` 로 끄기
 
 서버는 3단계부터, 화면은 6단계에서 아래 명령으로 켭니다.
 
@@ -128,16 +128,16 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 **목표:** 내 아이돌의 사진을 만들어 `data/profiles/my_idol.png` 에 저장하고, 사진에 맞춰 `data/idols.json` 에 프로필을 적습니다. 이 사진은 5단계에서 팬에게 보낼 사진의 기준이 됩니다.
 
-- [ ] `data/profiles/` 의 1.png, 2.png, 3.png 를 열어 예시 아이돌 셋 보기
-- [ ] 내 아이돌의 이름, 머리, 옷, 소품, 분위기 정하기. 실존 인물이나 이미 있는 아이돌, 캐릭터는 쓰지 않습니다
-- [ ] Codex 에게 사진 요청하기. 괄호 안은 내 아이돌에 맞게 바꿉니다
+- [v] `data/profiles/` 의 1.png, 2.png, 3.png 를 열어 예시 아이돌 셋 보기
+- [v] 내 아이돌의 이름, 머리, 옷, 소품, 분위기 정하기. 실존 인물이나 이미 있는 아이돌, 캐릭터는 쓰지 않습니다
+- [v] Codex 에게 사진 요청하기. 괄호 안은 내 아이돌에 맞게 바꿉니다
   ```text
   이미지 생성 도구로 내 버추얼 아이돌의 프로필 사진을 한 장 만들어서 data/profiles/my_idol.png 로 저장해 줘. 외모는 (머리, 옷, 소품)이고, 분위기는 (한두 낱말)이야. 가슴 위까지 보이는 정면 모습에 배경은 투명하게 하고, 글자는 넣지 마. 실존 인물이나 이미 있는 캐릭터를 닮지 않게 해 줘
   ```
-- [ ] VS Code 에서 `data/profiles/my_idol.png` 를 열어 내 아이돌 보기. 마음에 들지 않으면 바꿀 곳을 적어 다시 부탁합니다
-- [ ] `data/idols.json` 의 3번을 복사해 내 아이돌을 4번으로 더하기. 이름, 나이, 성격, 말투, 세계관, 외모, 좋아하는 것, 입버릇을 바꿉니다. `look` 에는 사진과 같은 외모를, `image` 에는 `my_idol.png` 를 적습니다
-- [ ] "기술적 의사결정"에 내 아이돌 적기
-- [ ] commit
+- [v] VS Code 에서 `data/profiles/my_idol.png` 를 열어 내 아이돌 보기. 마음에 들지 않으면 바꿀 곳을 적어 다시 부탁합니다
+- [v] `data/idols.json` 의 3번을 복사해 내 아이돌을 4번으로 더하기. 이름, 나이, 성격, 말투, 세계관, 외모, 좋아하는 것, 입버릇을 바꿉니다. `look` 에는 사진과 같은 외모를, `image` 에는 `my_idol.png` 를 적습니다
+- [v] "기술적 의사결정"에 내 아이돌 적기
+- [v] commit
 
 ### 2단계 API 명세 설계
 
@@ -366,7 +366,15 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 ### 1단계 내 아이돌 사진과 프로필
 - 내 아이돌의 이름, 성격, 말투, 세계관, 외모:
+  - 이름: 카젠(KAZEN), 24세
+  - 성격: 자신감이 넘치고 직설적이지만 팬에게는 은근히 다정한 츤데레 성격
+  - 말투: 짧고 자신감 있는 반말을 사용하며 가끔 장난스럽게 팬을 놀리거나 응원함
+  - 세계관: 사람들의 열정을 불꽃으로 바꾸는 능력을 가진 록 밴드 메인 보컬
+  - 외모: 붉은 브리지가 들어간 검은 울프컷, 붉은빛이 감도는 금색 눈동자, 검은 가죽 재킷과 버건디 티셔츠, 불꽃 모양 귀걸이와 은색 체인 목걸이
 - 사진을 만들 때 쓴 요청과 고친 곳:
+  - 기존 예시 아이돌 3명과 겹치지 않는 새로운 캐릭터를 추천받아 카리스마 있고 반항적인 록스타 콘셉트를 선택했다.
+  - 이미지 생성 도구를 사용해 카젠의 외모와 분위기를 반영하고, 가슴 위까지 보이는 정면 모습에 투명 배경으로 글자 없이 생성하도록 요청했다.
+  - 실존 인물이나 기존 캐릭터를 닮지 않도록 요청했으며, 생성 결과가 원하는 콘셉트와 일치하여 추가 수정 없이 사용했다.
 
 ### 2단계 API 명세 설계
 - 최종 API 명세: [docs/api-spec.md](docs/api-spec.md)
