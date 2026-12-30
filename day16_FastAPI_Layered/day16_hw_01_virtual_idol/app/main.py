@@ -6,11 +6,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, idols, manager, memos, schedules
-from app.core.config import PROFILE_DIR
+from app.api import auth, chats, idols, manager, memos, schedules
+from app.core.config import PHOTO_DIR, PROFILE_DIR
 from app.db.connection import open_connection
-from app.services.auth_service import ensure_manager
 from app.db.init_db import init_db
+from app.services.auth_service import ensure_manager
 from app.services.idol_service import IdolNotFound
 
 logging.basicConfig(level=logging.INFO)
@@ -30,6 +30,9 @@ app.include_router(schedules.router)
 app.include_router(auth.router)
 app.include_router(memos.router)
 app.include_router(manager.router)
+app.include_router(chats.router)
+PHOTO_DIR.mkdir(exist_ok=True)
+app.mount("/photos", StaticFiles(directory=PHOTO_DIR), name="photos")
 app.mount("/profiles", StaticFiles(directory=PROFILE_DIR), name="profiles")
 
 

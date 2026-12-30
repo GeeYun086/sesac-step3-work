@@ -15,7 +15,9 @@ def init_db() -> None:
             _init_catalog(db)
         if version < 2:
             _init_accounts(db)
-            db.execute("PRAGMA user_version = 2")
+        if version < 3:
+            _init_chat(db)
+            db.execute("PRAGMA user_version = 3")
 
 
 def _init_catalog(db: Connection) -> None:
@@ -84,5 +86,30 @@ def _init_accounts(db: Connection) -> None:
             user_number INTEGER NOT NULL REFERENCES users(user_number) ON DELETE CASCADE,
             idol_number INTEGER NOT NULL REFERENCES idols(idol_number),
             content TEXT NOT NULL
+        )
+    """)
+
+
+def _init_chat(db: Connection) -> None:
+    db.execute("""
+        CREATE TABLE messages (
+            message_number INTEGER PRIMARY KEY,
+            user_number INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+            idol_number INTEGER NOT NULL REFERENCES idols,
+            sender TEXT NOT NULL CHECK(sender IN ('fan','idol')),
+            message TEXT NOT NULL,
+            photo_path TEXT,
+            sent_at TEXT NOT NULL
+        )
+    """)
+    db.execute("CREATE INDEX conversation ON messages(user_number, idol_number, message_number)")
+    db.execute("""
+        CREATE TABLE photo_requests (
+            photo_number INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_number INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+            idol_number INTEGER NOT NULL REFERENCES idols,
+            requested_at TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('pending','success','failed')),
+            photo_path TEXT
         )
     """)

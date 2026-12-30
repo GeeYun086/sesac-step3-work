@@ -20,3 +20,12 @@ def insert_schedule(db: Connection, idol_number: int, title: str, kind: str,
         VALUES (?, ?, ?, ?) ON CONFLICT(idol_number, starts_at) DO NOTHING
     """, (idol_number, title, kind, starts_at))
     return result.lastrowid if result.rowcount else None
+
+
+def upcoming(db: Connection, idol: int, now: str, kind: str | None) -> list[dict]:
+    rows = db.execute("""
+        SELECT title, kind, starts_at FROM schedules
+        WHERE idol_number=? AND starts_at >= ? AND (? IS NULL OR kind=?)
+        ORDER BY starts_at, schedule_number
+    """, (idol, now, kind, kind))
+    return [dict(row) for row in rows]

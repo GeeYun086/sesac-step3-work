@@ -85,3 +85,19 @@ class ScheduleCreate(BaseModel):
 
 def errors(*codes: int) -> dict:
     return {code: {"model": ErrorResponse} for code in codes}
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(pattern=r"\S")
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    photo_url: str | None
+
+
+class ChatMessage(BaseModel):
+    sender: Literal["fan", "idol"]
+    message: str
+    photo_url: str | None
+    sent_at: str
