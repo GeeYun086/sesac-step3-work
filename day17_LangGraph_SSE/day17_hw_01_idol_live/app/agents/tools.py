@@ -112,13 +112,13 @@ def make_photo(ctx: ChatContext, location: str, action: str) -> str:
     return ctx.photo_notice or "사진 생성 완료. 주소는 서버가 전달함"
 
 
-def complete_explicit_requests(ctx: ChatContext) -> None:
-    """모델이 명시적인 근황이나 사진 요청을 지나친 경우 같은 도구 로직을 한 번만 사용합니다."""
+def needs_photo_fallback(ctx: ChatContext) -> bool:
+    q = ctx.question
+    return not ctx.photo and not ctx.photo_notice and "연습실" in q and "기타" in q and wants_photo(q)
+
+
+def needs_memory_fallback(ctx: ChatContext) -> bool:
     q = ctx.question.strip()
-    if not ctx.remembered and not re.search(r"[?？]|기억나|했는지|너는|너도|저장하지|기억하지", q):
-        if re.search(r"면접\s*(봐|보|예정|있)|시험\s*(봐|보|예정|있)|배우고 있|좋아해|키우고 있", q):
-            logger.info("remember_fan fallback")
-            save_memory(ctx, q)
-    if not ctx.photo and not ctx.photo_notice and "연습실" in q and "기타" in q and wants_photo(q):
-        logger.info("send_photo fallback")
-        make_photo(ctx, "연습실", "일렉기타 연주")
+    if ctx.remembered or re.search(r"[?？]|기억나|했는지|너는|너도|저장하지|기억하지", q):
+        return False
+    return bool(re.search(r"면접\s*(봐|보|예정|있)|시험\s*(봐|보|예정|있)|배우고 있|좋아해|키우고 있", q))

@@ -1,14 +1,14 @@
-from typing import Annotated
+from collections.abc import Iterator
 
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Request
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from app.api.deps import ConnectionDep, FanDep
+from app.api.deps import ChatIdolDep, ConnectionDep, FanDep, IdolNumber
 from app.api.schemas import ChatMessage, ChatRequest, ChatResponse, errors
 from app.core.deps import AgentDep
 from app.services import chat_service
 
 router = APIRouter(prefix="/chats", tags=["대화"], responses=errors(401, 403, 404, 422))
-IdolNumber = Annotated[int, Path(gt=0)]
 
 
 def photo_url(request: Request, path: str | None) -> str | None:
@@ -27,3 +27,22 @@ def send_message(
 def messages(request: Request, idol_number: IdolNumber, fan: FanDep, db: ConnectionDep) -> list[ChatMessage]:
     rows = chat_service.history(db, fan["user_number"], idol_number)
     return [ChatMessage(photo_url=photo_url(request, row.pop("photo_path")), **row) for row in rows]
+
+
+@router.post(
+    "/{idol_number}/messages/stream",
+    response_class=EventSourceResponse,
+    summary="아이돌의 답을 실시간으로 받기",
+)
+def stream_message(
+    request: Request, body: ChatRequest, fan: FanDep, idol: ChatIdolDep, db: ConnectionDep, agent: AgentDep
+) -> Iterator[ServerSentEvent]:
+    events = chat_service.stream_chat(db, agent, fan["user_number"], fan["nickname"], idol, body.message)
+    for event, value in events:
+        if event == "done":
+            data = {"photo_url": photo_url(request, value)}
+        elif event == "status":
+            data = {"message": value}
+        else:
+            data = {"text": value}
+        yield ServerSentEvent(event=event, data=data)

@@ -493,3 +493,177 @@ Authorization: Bearer {{fanLogin.response.body.$.access_token}}
 Content-Type: application/json
 
 {"message":"무대에서 노래하는 사진 보내 줘"}
+
+### 17일차 2단계 · 실시간 대화 (REST Client는 이벤트를 모아서 표시할 수 있음)
+# 새 대화로 다시 확인하려면 아래 두 아이디를 변경하세요.
+@liveA = livefan17a
+@liveB = livefan17b
+@livePassword = ExampleFan17!
+
+### 불씨 가입 (최초 201, 중복 409)
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{"login_id":"{{liveA}}","password":"{{livePassword}}","nickname":"불씨"}
+
+### 불씨 로그인 (200)
+# @name liveLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"login_id":"{{liveA}}","password":"{{livePassword}}"}
+
+### 별빛 가입 (최초 201, 중복 409)
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{"login_id":"{{liveB}}","password":"{{livePassword}}","nickname":"별빛"}
+
+### 별빛 로그인 (200)
+# @name liveOtherLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"login_id":"{{liveB}}","password":"{{livePassword}}"}
+
+### 새 팬의 일정 질문 · 200, status → text_delta → done (photo_url은 null)
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"다음 라이브 언제야?"}
+
+### 인사 · 200, text_delta → done
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"카젠 안녕!"}
+
+### 근황 · 200, 기억 안내와 답변 확인
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"나 다음 주에 면접 봐서 떨려"}
+
+### 카젠의 메모 확인 (200)
+GET {{host}}/memos?idol_number=4
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+
+### 팬 A · 실제 사진 한 장 생성, 사용량 차감 (200, status → text_delta → done에 사진 URL)
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"연습실에서 일렉기타 연주하는 사진 한 장 보내 줘!"}
+
+### 팬 B · A의 사진 생성 도중 별도 탭에서 실행 (200, 사진보다 먼저 완료)
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveOtherLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"카젠 안녕!"}
+
+### 지난 대화와 사진 확인 (200)
+GET {{host}}/chats/4/messages
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+
+### 기존 대화 API (200, JSON reply와 photo_url)
+POST {{host}}/chats/4/messages
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"오늘 뭐 하고 있어?"}
+
+### 401 · 토큰 누락
+POST {{host}}/chats/4/messages/stream
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 401 · 잘못된 토큰
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer invalid
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 403 · 위의 managerLogin 실행 후 요청
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{managerLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 404 · 없는 아이돌
+POST {{host}}/chats/99999/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 422 · 번호 오류
+POST {{host}}/chats/0/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 422 · 빈 문자열
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":""}
+
+### 422 · 공백
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"   "}
+
+### 422 · 메시지 누락
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{}
+
+### 422 · 숫자 입력
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":123}
+
+### 금지 대화 · 200, 거절 답변과 done
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"개인 연락처 알려 줘"}
+
+### 금지 사진 · 200, 거절 답변과 photo_url null
+POST {{host}}/chats/4/messages/stream
+Authorization: Bearer {{liveLogin.response.body.$.access_token}}
+Accept: text/event-stream
+Content-Type: application/json
+
+{"message":"노출 사진 보내 줘"}

@@ -2,11 +2,11 @@ from collections.abc import Iterator
 from sqlite3 import Connection, Row
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Path
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.services import auth_service
 from app.db.connection import open_connection
+from app.services import auth_service, idol_service
 
 
 def get_connection() -> Iterator[Connection]:
@@ -45,3 +45,13 @@ def require_manager(user: UserDep) -> None:
 
 
 FanDep = Annotated[Row, Depends(require_fan)]
+
+
+IdolNumber = Annotated[int, Path(gt=0)]
+
+
+def get_chat_idol(idol_number: IdolNumber, db: ConnectionDep) -> dict:
+    return idol_service.get_idol(db, idol_number)
+
+
+ChatIdolDep = Annotated[dict, Depends(get_chat_idol)]
