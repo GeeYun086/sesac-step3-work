@@ -3578,7 +3578,18 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 ### 계층 구조
 - 팬이 보낸 말이 지나는 계층, 파일, 함수:
+  1. 화면 계층 (front/) — fan.py의 submit()이 팬이 입력한 메시지를 받고, api_client.py의 send_message()가 FastAPI 서버에 POST 요청을 보낸다.
+  2. API 계층 (app/api/) — deps.py의 get_current_user()와 require_fan()이 로그인 상태와 팬 권한을 확인하고, chats.py의 send_message()가 요청을 서비스 계층에 전달한다.
+  3. 서비스 계층 (app/services/) — chat_service.py의 send()가 아이돌 프로필, 현재 한국 시각, 팬의 메모, 최근 메시지 10개를 준비하고 에이전트를 호출한다.
+  4. 에이전트 계층 (app/agents/) — idol_agent.py의 build_agent()로 미리 생성한 에이전트가 agent.invoke()를 통해 답변을 생성한다. 필요에 따라 tools.py의 find_schedule(), remember_fan(), send_photo()를 실행한다.
+  5. 데이터 접근 계층 (app/db/) — chat_store.py의 history()로 기존 대화를 조회하고, save_turn()으로 팬의 메시지와 아이돌의 답변, 사진 경로를 SQLite에 저장한다.
+  6. 응답 반환 — 처리 결과가 서비스 계층과 API 계층을 거쳐 화면으로 전달되고, 팬은 채팅창에서 아이돌의 답변과 사진을 확인한다.
 - 계층을 나눠 고치기 쉬워진 곳:
+  - 아이돌의 말투나 답변 규칙을 변경할 때 app/agents/prompts.py를 중심으로 수정할 수 있다.
+  - 일정 조회 조건이나 데이터 저장 방식을 변경할 때 app/db/의 관련 SQL을 수정할 수 있다.
+  - 로그인 인증이나 권한 확인 방식을 변경할 때 app/api/deps.py에서 공통으로 관리할 수 있다.
+  - 팬 페이지의 디자인이나 채팅 화면을 변경할 때 백엔드 코드를 수정하지 않고 front/에서 작업할 수 있다.
+  - 각 계층의 역할과 책임이 명확하게 구분되어 있어 오류가 발생했을 때 원인을 찾기 쉽고, 기능을 추가하거나 수정할 때 다른 계층에 미치는 영향을 줄일 수 있다.
 
 ### 심화에서 한 것
 - 고른 심화:
@@ -3589,9 +3600,9 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 마친 항목은 `[ ]` 안에 알파벳 `v`를 적어 `[v]`로 바꿉니다.
 
-- [ ] 최종 API 명세가 `docs/api-spec.md` 에 있고, `docs/api-spec.html` 과 실제 API 가 이 명세와 같습니다
-- [ ] 1~6단계의 기술적 의사결정과 계층 구조를 내 말로 적었습니다
-- [ ] 엔드포인트 함수에 SQL 과 에이전트 코드가 없고, SQL 은 `app/db/` 에만 있습니다
-- [ ] 401, 403, 404, 409, 422 가 나오는 요청을 직접 보내고 API 테스트 결과에 적었습니다
-- [ ] 내 아이돌의 사진이 `data/profiles/my_idol.png` 에, 팬 페이지와 매니저 페이지 캡처가 `outputs/` 에 있습니다
-- [ ] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
+- [v] 최종 API 명세가 `docs/api-spec.md` 에 있고, `docs/api-spec.html` 과 실제 API 가 이 명세와 같습니다
+- [v] 1~6단계의 기술적 의사결정과 계층 구조를 내 말로 적었습니다
+- [v] 엔드포인트 함수에 SQL 과 에이전트 코드가 없고, SQL 은 `app/db/` 에만 있습니다
+- [v] 401, 403, 404, 409, 422 가 나오는 요청을 직접 보내고 API 테스트 결과에 적었습니다
+- [v] 내 아이돌의 사진이 `data/profiles/my_idol.png` 에, 팬 페이지와 매니저 페이지 캡처가 `outputs/` 에 있습니다
+- [v] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
