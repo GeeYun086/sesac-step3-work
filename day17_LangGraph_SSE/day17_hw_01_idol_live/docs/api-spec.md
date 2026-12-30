@@ -38,6 +38,28 @@
 |---|---|---|---|---|---|---|
 | POST | `/chats/{idol_number}/messages` | 아이돌에게 말 보내기 | 팬 | 인증 헤더, 경로 `idol_number`, 본문 `message`(빈 문자열·공백만 입력 불가) | `reply`(답변 문자열), `photo_url`(URL 또는 `null`) | 200 답변 성공. 사진이 없으면 photo_url은 null<br>401 토큰 누락, 잘못된 토큰 또는 만료<br>403 매니저가 팬 전용 기능 요청<br>404 없는 아이돌 번호<br>422 번호 형식 오류 또는 메시지 누락, 비문자열, 빈 문자열, 공백뿐인 메시지 |
 | GET | `/chats/{idol_number}/messages` | 지난 대화와 사진 보기 | 팬 | 인증 헤더, 경로 `idol_number` | 오래된 순 목록 · `sender`(`fan` 또는 `idol`), `message`, `photo_url`(URL 또는 `null`), `sent_at`(`YYYY-MM-DDTHH:mm:ss`) | 200 내 대화를 오래된 순으로 반환. 기록이 없으면 []<br>401 토큰 누락, 잘못된 토큰 또는 만료<br>403 매니저가 팬 전용 기능 요청<br>404 없는 아이돌 번호<br>422 번호가 양의 정수가 아님 |
+| POST | `/chats/{idol_number}/messages/stream` | 아이돌의 답을 실시간으로 받기 | 팬 | 인증 헤더, 경로 `idol_number`, JSON 본문 `message`(공백 외 문자가 있는 문자열) | 200 `text/event-stream`으로 SSE 이벤트 전송 | 200 검증 성공 후 스트림 시작<br>401 토큰 누락, 잘못된 토큰 또는 만료<br>403 매니저가 팬 전용 실시간 대화를 요청함<br>404 없는 아이돌 번호<br>422 `idol_number`가 양의 정수가 아니거나 메시지 누락, 비문자열, 빈 문자열 또는 공백뿐인 메시지 |
+
+### 실시간 대화 요청과 SSE 이벤트
+
+~~~http
+POST /chats/4/messages/stream
+Authorization: Bearer {토큰}
+Content-Type: application/json
+Accept: text/event-stream
+
+{"message":"연습실에서 기타 치는 사진 보여 줘!"}
+~~~
+
+서버는 스트림을 시작하기 전에 요청을 검증한다. 401, 403, 404, 422인 경우 이벤트를 보내지 않고 공통 JSON 오류 응답을 반환한다. 이 API의 성공 응답은 공통 JSON 응답 형식의 예외로, 각 SSE 이벤트의 `data`에 JSON을 담는다.
+
+| 이름 (`event`) | 내용 (`data`) | 보내는 때 |
+|---|---|---|
+| `status` | 현재 작업을 안내하는 문자열. 예시 `{"message":"사진을 그리고 있습니다"}` | 도구를 시작할 때마다 보낸다. 사진은 그리기 직전에 안내하며, 도구를 쓰지 않으면 생략한다. |
+| `text_delta` | 새 답변 조각. 예시 `{"text":" 어때?"}` | 글이 나올 때마다 새 조각만 보낸다. 화면은 안내를 지우고 앞뒤 공백을 유지해 답변을 이어 붙인다. |
+| `done` | 사진이 있으면 `{"photo_url":"http://127.0.0.1:8000/photos/example.png"}`, 없으면 `{"photo_url":null}` | 답변을 모두 보낸 뒤 마지막에 한 번만 보낸다. |
+
+각 이벤트는 빈 줄로 끝낸다. 마지막 `done`도 `data` 줄 뒤에 빈 줄을 보낸 다음 연결을 닫는다.
 
 ## 메모 `app/api/memos.py`
 

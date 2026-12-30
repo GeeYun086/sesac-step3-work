@@ -7,13 +7,27 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#202334;font:15px/1.65 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main,header>div,nav>div{max-width:1140px;margin:auto;padding:0 22px}header{background:#191928;color:white;padding:32px 0 26px;border-top:4px solid #e74759}small{color:#ff99a6;letter-spacing:2px;font-weight:bold}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px;margin:4px 0}header p{color:#cacbdd}nav{position:sticky;top:0;background:white;border-bottom:1px solid #dadce6;z-index:1}nav>div,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav>div{gap:4px;padding-block:9px}a{color:#454863;text-decoration:none;font-weight:bold;padding:7px 11px;border-radius:7px}nav a:hover,a:focus-visible,body:not(:has(section:target)) nav a:first-child,body:has(#idols:target) a[href="#idols"],body:has(#schedules:target) a[href="#schedules"],body:has(#auth:target) a[href="#auth"],body:has(#chats:target) a[href="#chats"],body:has(#memos:target) a[href="#memos"],body:has(#manager:target) a[href="#manager"]{background:#27273d;color:white}nav span{font:12px monospace;opacity:.8}section{scroll-margin-top:80px;margin:36px 0}section:target h2{color:#ac2540}h2{font-size:24px}h2 b{color:#b72e46;font: bold 17px monospace;margin-right:10px}section>p,.note{color:#545a70;margin:4px 0 16px}.row>small{margin-left:auto;letter-spacing:0;color:#59617b;font:14px monospace}article,details{background:white;border:1px solid #dddfea;border-radius:14px;margin:15px 0;box-shadow:0 3px 8px #22244004;padding:22px}summary{cursor:pointer;font-weight:bold}details{margin-top:22px}li{margin:9px 0}ul{padding-left:20px}code,pre{font:14px/1.55 Consolas,monospace;overflow-wrap:anywhere}h3{font-size:19px;margin-top:14px}.row code{font-size:17px;font-weight:bold;min-width:0}.method,.role{font:bold 13px/1.5 Consolas,monospace;padding:4px 12px;border-radius:6px}.GET{background:#dff2ff;color:#075cab}.POST{background:#d5f6e9;color:#006946}.DELETE{background:#ffe2e6;color:#ae1636}.role{margin-left:auto;background:#f0eef9;color:#594884}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid>div{min-width:0}h4{margin:0 0 7px;color:#4c5067;font-size:14px}pre{background:#f3f5fa;padding:15px;border-radius:9px;white-space:pre-wrap;margin:0;tab-size:2}pre.req{color:#f6f5ff;background:#24263b}dl{margin:15px 0 0}dl div{display:flex;gap:14px;border-top:1px solid #ebedf4;padding:6px 0}dt{font:bold 15px/1.7 monospace;color:#ac3048}dl div:first-child dt{color:#087855}dd{margin:0}footer{text-align:center;margin:35px}
 @media(max-width:740px){.grid{grid-template-columns:1fr}nav{position:static}nav a{padding:5px 8px}section{scroll-margin-top:12px}main,nav>div{padding-inline:12px}article,details{padding:15px}.row{gap:7px}.row code{font-size:14px}.row>small{margin:0}pre{font-size:13px;padding:11px}}
 @media print{nav{position:static}article{break-inside:avoid}}
+#live{scroll-margin-top:85px;border-top:4px solid #bd3450}
+body:has(#live:target) nav a[href="#idols"]:not(:hover){background:transparent;color:#454863}
+body:has(#live:target) nav a[href="#live"]{background:#27273d;color:white}
+@media(max-width:1080px){nav{position:static}section,#live{scroll-margin-top:12px}}
+#live h3{margin-top:22px}.flow{list-style:none;padding:0;counter-reset:step}
+.flow li{display:grid;grid-template-columns:150px 100px 1fr;gap:12px;border-top:1px solid #dddfea;padding:14px 0;counter-increment:step}
+.flow b:before{content:counter(step,decimal-leading-zero);color:#ab2644;margin-right:12px}
+.flow code,.cases strong{color:#992741;font-weight:bold}.flow pre{margin-top:6px;padding:7px 12px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cases>div{background:#f3f5fa;border-radius:10px;padding:16px}
+.cases h4{color:#535681}.cases p{font-weight:bold;min-height:3.6em}
+.cases pre{padding:12px 0 0;border-top:1px solid #d6daea}
+@media(max-width:900px){.cases{grid-template-columns:1fr}.cases p{min-height:0;margin-bottom:10px}.flow li{grid-template-columns:auto 1fr}.flow div{grid-column:1/-1}}
+@media print{#live{break-inside:auto}.cases>div,.flow li{break-inside:avoid}}
 </style>
 <body id="top">
-<header><div><small>STEP 02　 /　 REVIEW</small><h1>버추얼 아이돌 챗봇 API 명세</h1><p>검토안　·　라우터 6개　 /　기능 11개　 /　FastAPI</p></div></header>
-<nav aria-label="라우터 목록"><div><a href="#idols"><span>01</span> 아이돌 <span>2</span></a><a href="#schedules"><span>02</span> 일정 <span>1</span></a><a href="#auth"><span>03</span> 회원 <span>3</span></a><a href="#chats"><span>04</span> 대화 <span>2</span></a><a href="#memos"><span>05</span> 메모 <span>2</span></a><a href="#manager"><span>06</span> 매니저 <span>1</span></a><a href="#guide">설계 근거 ↘</a></div></nav>
+<header><div><small>DAY 17　 /　 STEP 01　 /　 REVIEW</small><h1>버추얼 아이돌 챗봇 API 명세</h1><p>검토안　·　라우터 6개　 /　기능 12개　 /　FastAPI</p></div></header>
+<nav aria-label="라우터 목록"><div><a href="#idols"><span>01</span> 아이돌 <span>2</span></a><a href="#schedules"><span>02</span> 일정 <span>1</span></a><a href="#auth"><span>03</span> 회원 <span>3</span></a><a href="#chats"><span>04</span> 대화 <span>3</span></a><a href="#memos"><span>05</span> 메모 <span>2</span></a><a href="#manager"><span>06</span> 매니저 <span>1</span></a><a href="#live">실시간 대화 ↘</a><a href="#guide">설계 근거 ↘</a></div></nav>
 <main>
 <details open><summary>공통 요청과 응답 규칙</summary>
-<ul><li>기본 주소는 <code>http://127.0.0.1:8000</code>이에요. 본문은 JSON이고 예시의 필드는 별도 표시가 없으면 모두 필수예요. 시각은 한국 표준시(KST)를 사용해요.</li>
+<ul><li>기본 주소는 <code>http://127.0.0.1:8000</code>이에요. 요청 본문은 JSON이고 예시의 필드는 별도 표시가 없으면 모두 필수예요. 시각은 한국 표준시(KST)를 사용해요.</li>
 <li>로그인 후 <code>Authorization: Bearer example-token</code>의 예시 토큰을 발급받은 값으로 바꿔요. 토큰은 발급 후 <strong>1시간</strong> 동안 유효해요. 만료되면 보호된 요청에 401을 반환하므로 다시 로그인해요. 팬은 <code>fan</code>, 매니저는 <code>manager</code>예요.</li>
 <li>오류는 <code>{"detail":"아이돌을 찾을 수 없습니다."}</code>처럼 이유를 문자열로 통일하는 안이에요. 사진 주소는 구현 후 브라우저에서 열 수 있는 예시예요.</li></ul></details>
 <section id="idols">
@@ -142,7 +156,7 @@ Authorization: Bearer example-token</pre></div>
 }</pre></div></div>
 <dl aria-label="상태 코드와 반환 조건"><div><dt>200</dt><dd>현재 회원 조회 성공</dd></div><div><dt>401</dt><dd>토큰 누락, 잘못된 토큰 또는 만료</dd></div></dl></article></section>
 <section id="chats">
-<div class="row"><h2><b>04</b>대화</h2><small>app/api/chats.py</small></div><p>같은 대화 주소에서 POST로 말을 보내고 GET으로 기록을 읽어요.</p>
+<div class="row"><h2><b>04</b>대화</h2><small>app/api/chats.py</small></div><p>POST로 한 번에 받기와 실시간 받기 중 하나를 선택해요. 지난 대화는 GET으로 읽어요.</p>
 <article>
 <div class="row"><span class="method POST">POST</span><code>/chats/{idol_number}/messages</code><span class="role">팬</span></div>
 <h3>07 · 아이돌에게 말 보내기</h3><p class="note">경로의 idol_number는 선택한 아이돌 번호예요. 본문의 message는 공백만으로 구성되지 않은 필수 문자열이에요. 사진이 있으면 photo_url에 주소를 담아요.</p>
@@ -158,9 +172,73 @@ Content-Type: application/json
   "photo_url": null
 }</pre></div></div>
 <dl aria-label="상태 코드와 반환 조건"><div><dt>200</dt><dd>답변 성공. 사진이 없으면 photo_url은 null</dd></div><div><dt>401</dt><dd>토큰 누락, 잘못된 토큰 또는 만료</dd></div><div><dt>403</dt><dd>매니저가 팬 전용 기능 요청</dd></div><div><dt>404</dt><dd>없는 아이돌 번호</dd></div><div><dt>422</dt><dd>번호 형식 오류 또는 메시지 누락, 비문자열, 빈 문자열, 공백뿐인 메시지</dd></div></dl></article>
+<article id="live">
+<div class="row"><span class="method POST">POST</span><code>/chats/{idol_number}/messages/stream</code><span class="role">팬 · SSE</span></div>
+<h3>08 · 실시간으로 답 받기</h3>
+<p class="note">기존 07번과 같은 메시지를 보내요. 한 번의 요청에서 도구 안내와 답변 조각을 차례로 받고 마지막에 사진 주소를 확인해요.</p>
+<div class="grid"><div><h4>요청 예시 · 카젠 (4번)</h4><pre class="req">POST /chats/4/messages/stream
+Authorization: Bearer example-token
+Content-Type: application/json
+Accept: text/event-stream
+
+{"message":"연습실에서 기타 치는 사진 보여 줘!"}</pre></div>
+<div><h4>응답 시작 전 확인 · 실패하면 이벤트 0개</h4>
+<dl><div><dt>200</dt><dd>검증 성공 후 <code>text/event-stream</code>으로 응답 시작</dd></div>
+<div><dt>401</dt><dd>토큰이 없거나 잘못됐거나 만료됨</dd></div>
+<div><dt>403</dt><dd>매니저가 팬 전용 실시간 대화를 요청함</dd></div>
+<div><dt>404</dt><dd>선택한 아이돌이 없음</dd></div>
+<div><dt>422</dt><dd><code>idol_number</code>가 양의 정수가 아니거나 <code>message</code>가 누락됨. 메시지가 문자열이 아니거나 비어 있거나 공백뿐인 경우도 포함</dd></div></dl></div></div>
+<h3>이벤트를 받는 순서</h3>
+<p class="note"><code>event</code>는 화면에서 할 일을 구분하고 <code>data</code>는 그때 사용할 JSON 값이에요. 모든 이벤트는 빈 줄로 끝내요. <strong>마지막 <code>done</code>도 <code>data</code> 줄 뒤에 빈 줄을 보낸 다음 연결을 닫아요.</strong></p>
+<ol class="flow">
+<li><b>도구 안내</b><code>status</code><div>도구를 시작할 때마다 안내해요. 도구를 쓰지 않으면 생략해요. 사진은 그리기 직전에 먼저 알려요.<pre>{"message":"사진을 그리고 있습니다"}</pre></div></li>
+<li><b>답변 이어 쓰기</b><code>text_delta</code><div>글이 나올 때마다 새 조각만 보내요. 화면은 안내를 걷고 공백까지 그대로 이어 붙여요.<pre>{"text":" 어때?"}</pre></div></li>
+<li><b>답변 완료</b><code>done</code><div>답변을 모두 보낸 뒤 한 번만 보내요. 사진이 있으면 주소로 표시하고 없으면 null을 보내요.<pre>{"photo_url":null}</pre></div></li>
+</ol>
+<h3>요청별 수신 예시</h3>
+<p class="note">각 열을 위에서 아래로 읽어 보세요. 실제 답변의 길이에 따라 <code>text_delta</code> 횟수는 달라져요.</p>
+<div class="cases">
+<div><h4>01　인사</h4><p>“안녕, 카젠!”</p><pre>event: <strong>text_delta</strong>
+data: {"text":"안녕!"}
+
+event: <strong>text_delta</strong>
+data: {"text":" 오늘도 제대로 불태워 보자!"}
+
+event: <strong>done</strong>
+data: {"photo_url":null}
+
+</pre></div>
+<div><h4>02　일정 질문</h4><p>“다음 라이브 언제야?”</p><pre>event: <strong>status</strong>
+data: {"message":"일정을 찾고 있습니다"}
+
+event: <strong>text_delta</strong>
+data: {"text":"1월 29일 저녁 8시야."}
+
+event: <strong>text_delta</strong>
+data: {"text":" 신청곡 준비해 와!"}
+
+event: <strong>done</strong>
+data: {"photo_url":null}
+
+</pre></div>
+<div><h4>03　사진 부탁</h4><p>“연습실에서 기타 치는 사진 보여 줘!”</p><pre>event: <strong>status</strong>
+data: {"message":"사진을 그리고 있습니다"}
+
+event: <strong>text_delta</strong>
+data: {"text":"기타 들고 찍었어."}
+
+event: <strong>text_delta</strong>
+data: {"text":" 어때?"}
+
+event: <strong>done</strong>
+data: {"photo_url":"http://127.0.0.1:8000/photos/example.png"}
+
+</pre></div>
+</div>
+</article>
 <article>
 <div class="row"><span class="method GET">GET</span><code>/chats/{idol_number}/messages</code><span class="role">팬</span></div>
-<h3>08 · 지난 대화와 사진 보기</h3><p class="note">경로의 idol_number는 선택한 아이돌 번호예요. sender는 fan 또는 idol이에요. 사진이 없는 메시지도 photo_url을 포함해요.</p>
+<h3>09 · 지난 대화와 사진 보기</h3><p class="note">경로의 idol_number는 선택한 아이돌 번호예요. sender는 fan 또는 idol이에요. 사진이 없는 메시지도 photo_url을 포함해요.</p>
 <div class="grid"><div><h4>요청 예시</h4><pre class="req">GET /chats/4/messages
 Authorization: Bearer example-token</pre></div>
 <div><h4>응답 예시 · 200</h4><pre>[
@@ -182,7 +260,7 @@ Authorization: Bearer example-token</pre></div>
 <div class="row"><h2><b>05</b>메모</h2><small>app/api/memos.py</small></div><p>팬은 자기 메모만 조회하고 지울 수 있어요. 메모 저장은 대화 중에 처리해요.</p>
 <article>
 <div class="row"><span class="method GET">GET</span><code>/memos</code><span class="role">팬</span></div>
-<h3>09 · 아이돌이 남긴 내 메모 보기</h3><p class="note">필수 쿼리 idol_number로 아이돌을 골라요. 팬 계정은 토큰에서 확인해요.</p>
+<h3>10 · 아이돌이 남긴 내 메모 보기</h3><p class="note">필수 쿼리 idol_number로 아이돌을 골라요. 팬 계정은 토큰에서 확인해요.</p>
 <div class="grid"><div><h4>요청 예시</h4><pre class="req">GET /memos?idol_number=4
 Authorization: Bearer example-token</pre></div>
 <div><h4>응답 예시 · 200</h4><pre>[
@@ -195,7 +273,7 @@ Authorization: Bearer example-token</pre></div>
 <dl aria-label="상태 코드와 반환 조건"><div><dt>200</dt><dd>내 메모 조회 성공. 메모가 없으면 []</dd></div><div><dt>401</dt><dd>토큰 누락, 잘못된 토큰 또는 만료</dd></div><div><dt>403</dt><dd>매니저가 팬 전용 기능 요청</dd></div><div><dt>404</dt><dd>없는 아이돌 번호</dd></div><div><dt>422</dt><dd>idol_number 누락 또는 양의 정수가 아님</dd></div></dl></article>
 <article>
 <div class="row"><span class="method DELETE">DELETE</span><code>/memos/{memo_number}</code><span class="role">팬</span></div>
-<h3>10 · 내 메모 지우기</h3><p class="note">경로의 memo_number는 메모 목록에서 받은 고유 번호예요. 본문은 없어요.</p>
+<h3>11 · 내 메모 지우기</h3><p class="note">경로의 memo_number는 메모 목록에서 받은 고유 번호예요. 본문은 없어요.</p>
 <div class="grid"><div><h4>요청 예시</h4><pre class="req">DELETE /memos/12
 Authorization: Bearer example-token</pre></div>
 <div><h4>응답 예시 · 204</h4><pre>204 No Content
@@ -205,7 +283,7 @@ Authorization: Bearer example-token</pre></div>
 <div class="row"><h2><b>06</b>매니저</h2><small>app/api/manager.py</small></div><p>일정을 등록하기 전에 매니저 권한을 공통으로 검사해요.</p>
 <article>
 <div class="row"><span class="method POST">POST</span><code>/manager/schedules</code><span class="role">매니저</span></div>
-<h3>11 · 아이돌 일정 등록하기</h3><p class="note">idol_number는 양의 정수, title과 kind는 빈칸이 아닌 문자열이에요. starts_at은 한국 시각 YYYY-MM-DDTHH:mm 문자열이에요. 서버가 일정 번호를 부여하고 아이돌 번호로 이름(<code>idol_name</code>)을 찾아 응답에 포함해요.</p>
+<h3>12 · 아이돌 일정 등록하기</h3><p class="note">idol_number는 양의 정수, title과 kind는 빈칸이 아닌 문자열이에요. starts_at은 한국 시각 YYYY-MM-DDTHH:mm 문자열이에요. 서버가 일정 번호를 부여하고 아이돌 번호로 이름(<code>idol_name</code>)을 찾아 응답에 포함해요.</p>
 <div class="grid"><div><h4>요청 예시</h4><pre class="req">POST /manager/schedules
 Authorization: Bearer example-token
 Content-Type: application/json
