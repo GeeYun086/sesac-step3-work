@@ -26,16 +26,17 @@ try:
     with st.container(horizontal=True, vertical_alignment="center", key="topbar"):
         st.html(ui.LOGO, width="stretch")
         if user:
-            st.page_link(page, width="content")
+            st.page_link(page, width="content", disabled=bool(state.get("pending")))
             st.html(f'<span class="account">{escape(user["nickname"])} 님</span>', width="content")
             st.button("로그아웃", on_click=logout, icon=":material/logout:", disabled=bool(state.get("pending")))
     if state.pop("expired", False):
         st.warning("로그인이 만료됐어요. 다시 로그인해 주세요.")
     nav.run()
 except api.ApiError as exc:
+    state.pop("pending", None)
     if exc.status == 401 and state.get("token"):
         logout()
         state.expired = True
         st.rerun()
     st.error(str(exc))
-    st.button("다시 불러오기", on_click=lambda: state.pop("pending", None))
+    st.button("다시 불러오기")

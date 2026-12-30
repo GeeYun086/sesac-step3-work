@@ -82,6 +82,22 @@ def theme():
     .st-key-prev button,.st-key-next button{padding:0!important;min-width:30px}
 
     .st-key-thread [data-testid=stHtml]{width:100%}
+    .typing{display:inline-block;width:3px;height:1em;background:var(--glow);margin-left:4px;
+        vertical-align:middle;animation:blink .8s steps(2) infinite}
+    @keyframes blink{50%{opacity:.15}}
+    .photo-wait{border:1px solid color-mix(in srgb,var(--glow) 38%,#282834);border-radius:16px;
+        background:linear-gradient(115deg,color-mix(in srgb,var(--glow) 12%,#17171f),#1f1f2b);
+        padding:18px 22px;color:var(--ink)}
+    .photo-wait .artist{display:flex;align-items:center;gap:10px;font-weight:bold}
+    .photo-wait .avatar{margin:0}.photo-wait .eyebrow{margin-left:auto}
+    .photo-wait strong{display:block;margin-top:12px;font-size:17px}
+    .photo-wait small{color:var(--muted);font-size:13px;letter-spacing:0;font-weight:400}
+    .wave{height:46px;display:flex;align-items:center;gap:4px;margin:8px 0}
+    .wave i{background:var(--glow);flex:1;border-radius:6px;animation:pulse .75s ease-in-out infinite alternate}
+    .wave i:nth-child(3n){animation-delay:-.45s}.wave i:nth-child(4n){animation-delay:-.65s}
+    .wave i:nth-child(5n){animation-duration:1.1s}
+    @keyframes pulse{from{transform:scaleY(.25);opacity:.5}to{transform:scaleY(1);opacity:1}}
+    @media(prefers-reduced-motion:reduce){.wave i,.typing{animation:none}}
     .st-key-welcome{text-align:center;padding:2rem 0}
     @media(max-width:850px){.logo small{display:none}.st-key-signin{padding:1rem!important}
     .stMainBlockContainer{padding:12px}.portrait{height:210px}.hero{height:280px}}
@@ -116,19 +132,44 @@ def portrait(idol, hero=False):
         st.html(f'<div class="quote">{escape(idol["catchphrase"])}</div>')
 
 
+def photo_wait(idol, quote):
+    bars = "".join(f'<i style="height:{12 + (i * 17) % 34}px"></i>' for i in range(48))
+    st.html(
+        f'<div class="photo-wait"><div class="artist">'
+        f'<img class="avatar" alt="" src="{escape(idol["image_url"])}">{escape(idol["name"])}'
+        '<span class="eyebrow">PHOTO IN PROGRESS</span></div>'
+        f'<strong>{escape(quote)}</strong><div class="wave" aria-hidden="true">{bars}</div>'
+        "<small>사진을 만드는 데 1분 이상 걸릴 수 있어요. 이 화면을 그대로 열어 두세요.</small></div>"
+    )
+
+
 def shift_month(step):
     date = st.session_state.month
     st.session_state.month = (date + timedelta(days=32 if step > 0 else -1)).replace(day=1)
 
 
-def calendar(number, manager=False):
+def calendar(number, manager=False, disabled=False):
     month = st.session_state.setdefault("month", datetime.now(KST).date().replace(day=1))
     prev, label, nxt = st.columns([1, 3, 1], vertical_alignment="center")
     prev.button(
-        "이전 달", icon=":material/chevron_left:", key="prev", on_click=shift_month, args=(-1,), type="tertiary"
+        "이전 달",
+        icon=":material/chevron_left:",
+        key="prev",
+        on_click=shift_month,
+        args=(-1,),
+        type="tertiary",
+        disabled=disabled,
     )
     label.html(f'<div class="center">{month.year}년 {month.month}월</div>')
-    nxt.button("다음 달", icon=":material/chevron_right:", key="next", on_click=shift_month, args=(1,), type="tertiary")
+    nxt.button(
+        "다음 달",
+        icon=":material/chevron_right:",
+        key="next",
+        on_click=shift_month,
+        args=(1,),
+        type="tertiary",
+        disabled=disabled,
+    )
     rows = api.get_schedules(number, month.strftime("%Y-%m"))
     if not rows:
         st.caption("이번 달에 등록된 일정이 없어요.")
