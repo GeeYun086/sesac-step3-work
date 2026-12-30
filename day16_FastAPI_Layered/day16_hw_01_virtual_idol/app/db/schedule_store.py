@@ -11,3 +11,12 @@ def list_schedules(db: Connection, idol_number: int | None, month: str | None) -
         ORDER BY s.starts_at, s.schedule_number
     """, {"idol_number": idol_number, "month": month})
     return [dict(row) for row in rows]
+
+
+def insert_schedule(db: Connection, idol_number: int, title: str, kind: str,
+                    starts_at: str) -> int | None:
+    result = db.execute("""
+        INSERT INTO schedules (idol_number, title, kind, starts_at)
+        VALUES (?, ?, ?, ?) ON CONFLICT(idol_number, starts_at) DO NOTHING
+    """, (idol_number, title, kind, starts_at))
+    return result.lastrowid if result.rowcount else None

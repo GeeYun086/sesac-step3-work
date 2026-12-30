@@ -9,3 +9,16 @@ def list_schedules(db: Connection, idol_number: int | None, month: str | None) -
     if idol_number is not None:
         idol_service.get_idol(db, idol_number)
     return schedule_store.list_schedules(db, idol_number, month)
+
+
+def create_schedule(db: Connection, idol_number: int, title: str, kind: str,
+                    starts_at: str) -> dict | None:
+    idol = idol_service.get_idol(db, idol_number)
+    with db:
+        number = schedule_store.insert_schedule(db, idol_number, title, kind, starts_at)
+    if number is None:
+        return None
+    return {
+        "schedule_number": number, "idol_number": idol_number, "idol_name": idol["name"],
+        "title": title, "kind": kind, "starts_at": starts_at,
+    }
